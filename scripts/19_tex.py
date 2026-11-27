@@ -269,6 +269,35 @@ def tabela(linhas: list[str], *, longa: bool) -> list[str]:
     return fora
 
 
+def abre_lista_ordenada(linhas: list[str], k: int) -> bool:
+    """Does the numbered marker at `k` open a list, or is it wrapped prose?
+
+    A draft wraps at 79 columns, so a sentence can put a bare number at the
+    start of a line: "0.8 on 17, and 1.0 on\n34. The elevated regions...".
+    Read line-wise, "34." is an ordered-list marker; the paragraph was then
+    cut in two, the number was consumed as the marker and never printed, and
+    LaTeX renumbered the one-item environment to "1.". Section 4.1 lost the
+    size of the saturated plateau -- the object the paper is about -- and the
+    sentence ended at "and 1.0 on". Nothing failed: it compiled.
+
+    CommonMark already forbids this: a numbered item may interrupt a
+    paragraph only when it starts at 1 (CommonMark 0.31, "Lists"). This is
+    stricter still -- a marker opens a list only at a block boundary -- and
+    that costs nothing here, because every list in these drafts starts after
+    a blank line. Items 2..n are not decided here; the item loop reads those
+    as siblings of an item already open.
+    """
+    if k >= len(linhas) or not re.match(r"^\d+\. ", linhas[k].strip()):
+        return False
+    if k == 0:
+        return True
+    ant = linhas[k - 1]
+    if not ant.strip() or ant.strip() == "---":
+        return True
+    return bool(re.match(r"^[-*] |^\d+\. |^#{1,6} |^>|^\|", ant.strip())
+                or ant.startswith(("    ", "\t")))
+
+
 def corpo_para_tex(linhas: list[str], *, onde: str) -> list[str]:
     """Prose, quotations, tables, lists and the one indented display line.
     Anything else stops the build."""
@@ -317,7 +346,7 @@ def corpo_para_tex(linhas: list[str], *, onde: str) -> list[str]:
                      for x in dentro]
             fora.append("\\end{quote}")
             i = j
-        elif re.match(r"^[-*] ", s) or re.match(r"^\d+\. ", s):
+        elif re.match(r"^[-*] ", s) or abre_lista_ordenada(linhas, i):
             # A list item CONTINUES over the draft's line wrap. Until
             # 2026-11-10 each source line was its own item, so an item that
             # wrapped closed the environment, the continuation printed as a
@@ -359,8 +388,9 @@ def corpo_para_tex(linhas: list[str], *, onde: str) -> list[str]:
             j, par = i, []
             while (j < n and linhas[j].strip()
                    and linhas[j].strip() != "---"
-                   and not re.match(r"^#{1,6} |^[-*] |^\d+\. |^>|^\|",
+                   and not re.match(r"^#{1,6} |^[-*] |^>|^\|",
                                     linhas[j].strip())
+                   and not abre_lista_ordenada(linhas, j)
                    and not linhas[j].startswith(("    ", "\t"))):
                 par.append(linhas[j].strip())
                 j += 1

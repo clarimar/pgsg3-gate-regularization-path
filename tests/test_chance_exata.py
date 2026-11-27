@@ -4854,3 +4854,54 @@ def test_url_e_codigo_nao_contam_como_escolha_ortografica():
     assert "17632" not in f("Mendeley, doi:10.17632/46htwnp833.3")
     # mas a prosa ao redor continua lá, e com ela o que for erro de verdade
     assert "normalization" in f("after normalization, see `a-b-c`")
+
+
+def test_19_nao_le_quebra_de_prosa_como_item_de_lista():
+    """A number at the start of a wrapped line is prose, not a list marker.
+
+    Found by the author in the submission PDF, 2026-11-27. The draft wraps at
+    79 columns, so Section 4.1's sentence put a bare "34." at the start of a
+    line:
+
+        0.1 on 223 bands, 0.6 on 7, 0.8 on 17, and 1.0 on
+        34. The elevated regions correspond to published assignments...
+
+    Read line-wise, "34." was an ordered-list marker. The converter cut the
+    paragraph there, consumed the number AS the marker so it was never
+    printed, and LaTeX renumbered the one-item environment to "1.". The
+    manuscript lost the size of the saturated plateau -- the object the whole
+    paper is about -- from the section that defines the prior's geometry, and
+    the sentence ended at "and 1.0 on". It compiled with no error and no
+    warning, and it reached the submission package.
+
+    CommonMark forbids this already: a numbered item may interrupt a paragraph
+    only when it starts at 1. The rule implemented is stricter -- a marker
+    opens a list only at a block boundary -- which costs nothing here because
+    every list in these drafts starts after a blank line.
+    """
+    spec = importlib.util.spec_from_file_location(
+        "t19", RAIZ / "scripts" / "19_tex.py")
+    t19 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(t19)
+
+    # Mid-sentence: prose, whatever the number.
+    quebrado = ["0.8 on 17, and 1.0 on", "34. The elevated regions follow."]
+    assert not t19.abre_lista_ordenada(quebrado, 1)
+
+    # At a block boundary: a list.
+    for antes in ("", "---", "## Heading", "- outro item", "1. item"):
+        assert t19.abre_lista_ordenada(["prosa.", antes, "2. segundo"], 2), antes
+
+    # End to end, in BOTH emission paths.
+    for bib in (False, True):
+        tex = _tex_gerado(bib=bib)
+        assert "and 1.0 on 34. The elevated regions" in tex, (
+            "Section 4.1 lost the plateau size again")
+        assert "and 1.0 on\n\\begin{enumerate}" not in tex
+
+    # A one-item ordered list in this manuscript has only ever been this
+    # defect: a paragraph cut at a wrapped number.
+    for m in re.finditer(r"\\begin\{enumerate\}(?:\[[^\]]*\])?(.*?)"
+                         r"\\end\{enumerate\}", _tex_gerado(), re.S):
+        assert len(re.findall(r"\\item ", m.group(1))) > 1, (
+            "one-item enumerate: a wrapped number read as a marker")

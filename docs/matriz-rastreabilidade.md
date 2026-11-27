@@ -3,7 +3,7 @@
 Gerado por `scripts/16_matriz_rastreabilidade.py`. Não editar: a categoria de cada
 teste é declarada no próprio teste, por marcador `pytest`.
 
-309 funções de teste em 10 arquivos. A unidade de contagem é a **função de teste** definida no
+310 funções de teste em 10 arquivos. A unidade de contagem é a **função de teste** definida no
 nível do módulo, lida da fonte por AST — não é item coletado pelo pytest nem teste executado. Casos
 parametrizados somam +15 itens na coleta.
 
@@ -125,14 +125,14 @@ parametrizados somam +15 itens na coleta.
 | `test_f009_mede_a_grade_e_separa_o_que_nao_afeta` | F009, measured from the stored wavelength grid on 2026-10-29: the grid | `F009-a-grade-de-ondas-e-a-terceira-regiao-do-prior.md`, `gates_n1158.npz` |
 | `test_15_concilia_a_contagem_declarada_com_a_tabela1` | The manuscript said eight of twenty pre-registered hypotheses were not | `00-estrutura.md`, `02-resumo-C.md`, `03-rascunho-s1-s2-s3.md` |
 
-## UNCLASSIFIED (206)
+## UNCLASSIFIED (207)
 
 Sem marcador. A categoria não é inferida.
 
 - `test_analise_condicional.py` — 27
 - `test_analise_controles.py` — 21
 - `test_analise_plato.py` — 24
-- `test_chance_exata.py` — 46
+- `test_chance_exata.py` — 47
 - `test_diagnostico_jaccard.py` — 23
 - `test_grouped.py` — 10
 - `test_pgsg_v3.py` — 19
