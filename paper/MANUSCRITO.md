@@ -5,7 +5,7 @@ The English text is copied verbatim; the Portuguese drafting apparatus is
 left behind and listed at the end of the generator's output. Do not edit this
 file -- edit the drafts and run the generator again.
 
-Source digest: **5049924e85b14e88** — SHA-256 over the 13 draft files this was
+Source digest: **c9015834ee159149** — SHA-256 over the 13 draft files this was
 built from, truncated. Two copies with the same digest were built from the same
 sources, whatever the git state. The findings in `findings/` and Table 1 below
 belong with this digest; the generator prints the git revision alongside it.
@@ -1796,8 +1796,10 @@ and the stored gate values from which Figures 2 and 3 are drawn are at
 > second modality rather than a replication; the dataset and the modality
 > differ along with the prior.
 >
-> The decile here follows the published definition q = p // 10 = 187, the
-> convention of the code that produced the Raman run. It is not mixed with the
+> The decile here follows the published definition q = p // 10 = 187 (floor
+> division), the convention of the code that produced the Raman run. At
+> p = 1870 this coincides with ceil(0.10 p); the two conventions diverge only
+> when p is not a multiple of ten, as at p = 281. It is not mixed with the
 > q = 29 of Figures 2 and 3 (Section 2.4).
 
 ## Figure 5

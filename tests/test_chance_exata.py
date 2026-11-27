@@ -4905,3 +4905,40 @@ def test_19_nao_le_quebra_de_prosa_como_item_de_lista():
                          r"\\end\{enumerate\}", _tex_gerado(), re.S):
         assert len(re.findall(r"\\item ", m.group(1))) > 1, (
             "one-item enumerate: a wrapped number read as a marker")
+
+
+def test_legenda_fig4_glosa_o_operador_e_declara_onde_as_convencoes_coincidem():
+    """The caption meets `//` cold, and must say where the conventions agree.
+
+    Author's decision, 2026-11-27. Section 4.2 already labels the operator
+    ("floor division `p // 10 = 28`"), but Figure 4's caption carried a bare
+    `q = p // 10 = 187`, and captions are read out of order. The gloss uses
+    "floor division", the name of the Python operator and the term Section 4.2
+    already uses -- not "integer division", which in C truncates toward zero
+    and so names a different function on negative operands.
+
+    The caption now also states that at p = 1870 the two conventions coincide,
+    which answers in advance why Figure 4 uses one and Figures 2 and 3 the
+    other. That is arithmetic, not a measurement: floor(p/10) and ceil(0.10 p)
+    differ exactly when p is not a multiple of ten, which this test checks
+    rather than trusting.
+    """
+    from math import ceil
+    assert 1870 // 10 == ceil(0.10 * 1870) == 187
+    assert 281 // 10 == 28 and ceil(0.10 * 281) == 29
+    for p in range(1, 4000):
+        assert (p // 10 != ceil(0.10 * p)) == (p % 10 != 0), p
+
+    legenda = (RAIZ / "paper" / "06-legendas-figuras.md").read_text()
+    # The caption is a blockquote and wraps at 79 columns, so the marker lands
+    # mid-sentence: "(floor\n> division)". Strip it before joining, or the
+    # search is for a string the file never holds on one line.
+    corrido = " ".join(re.sub(r"(?m)^\s*>\s?", "", legenda).split())
+    assert "q = p // 10 = 187 (floor division)" in corrido
+    assert "At p = 1870 this coincides with ceil(0.10 p)" in corrido
+    assert "diverge only when p is not a multiple of ten, as at p = 281" in corrido
+    assert "integer division" not in corrido, (
+        "Section 4.2 says floor division; two names for one operator")
+
+    for bib in (False, True):
+        assert "(floor division)" in _tex_gerado(bib=bib)

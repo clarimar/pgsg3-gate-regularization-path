@@ -110,8 +110,10 @@ arquivos de resultado, que não vou adivinhar.
 > second modality rather than a replication; the dataset and the modality
 > differ along with the prior.
 >
-> The decile here follows the published definition q = p // 10 = 187, the
-> convention of the code that produced the Raman run. It is not mixed with the
+> The decile here follows the published definition q = p // 10 = 187 (floor
+> division), the convention of the code that produced the Raman run. At
+> p = 1870 this coincides with ceil(0.10 p); the two conventions diverge only
+> when p is not a multiple of ten, as at p = 281. It is not mixed with the
 > q = 29 of Figures 2 and 3 (Section 2.4).
 
 ## Figure 5
